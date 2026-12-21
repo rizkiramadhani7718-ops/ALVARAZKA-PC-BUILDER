@@ -1,0 +1,1 @@
+Taruh di sini: qris.jpg (gambar QRIS) dan logo.png (opsional). Nama file diatur di config.js

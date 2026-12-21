@@ -12,7 +12,7 @@ const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', rid = n => [...crypto.getRandomVa
 const waUrl = (m, to = C.wa) => `https://wa.me/${String(to).replace(/^\+/, '').replace(/^0/, '62')}?text=${encodeURIComponent(m)}`;
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))), dec = s => JSON.parse(decodeURIComponent(escape(atob(s))));
 const svcs = () => C.services.filter(s => s.active !== false);
-const getStatus = () => fetch('data/status.json?t=' + Date.now()).then(r => r.json()).then(j => j.orders || []).catch(() => []);
+const getStatus = () => fetch('status.json?t=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.json() }).then(j => { window._st = { ok: true, n: (j.orders || []).length, upd: j.updated }; return j.orders || [] }).catch(() => { window._st = { ok: false, n: 0 }; return [] });
 const mine = () => LS.get('alv_my', []), adm = () => LS.get('alv_admin', []);
 const download = (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click() };
 const notFound = m => `<div class="narrow card">${m}<p style="margin-top:12px"><a class="btn btn-o" href="#/cek">Cek Pesanan</a></p></div>`;
@@ -110,7 +110,7 @@ views.cek = (app, p, q) => {
       <div class="card">${timeline(st)}</div><div class="card"><h3>Riwayat Status</h3>${[...(st.history || [])].reverse().map(h => `<p class="sm" style="margin-top:8px"><b>${SL[h.s] || h.s}</b> <span class="mut">${fmt(h.at)}</span>${h.n ? `<br>${esc(h.n)}` : ''}</p>`).join('')}</div><p class="sm mut" style="text-align:center">Diperbarui otomatis setiap 30 detik. Terakhir diperbarui admin: ${fmt(st.updated)}</p></div>`
     } else {
       const m = mine().find(x => x.no === no && x.code === code)
-      res.innerHTML = m ? `<div class="card"><b>${esc(m.no)}</b> sudah dibuat di perangkat ini, tetapi belum diproses admin. Pastikan Anda sudah mengirim order lewat WhatsApp; status akan tampil di sini setelah admin mempublikasikannya.<p style="margin-top:10px"><a class="btn btn-wa" target="_blank" rel="noopener" href="${waUrl(orderMsg(m))}">Kirim Order via WhatsApp</a></p></div>` : '<p class="err">Pesanan tidak ditemukan atau belum dipublikasikan admin.</p>'
+      res.innerHTML = m ? `<div class="card"><b>${esc(m.no)}</b> sudah dibuat di perangkat ini, tetapi belum diproses admin. Pastikan Anda sudah mengirim order lewat WhatsApp; status akan tampil di sini setelah admin mempublikasikannya.<p style="margin-top:10px"><a class="btn btn-wa" target="_blank" rel="noopener" href="${waUrl(orderMsg(m))}">Kirim Order via WhatsApp</a></p></div>` : `<p class="err">Pesanan tidak ditemukan atau belum dipublikasikan admin.</p><p class="sm mut">Info teknis: ${window._st?.ok ? `status.json terbaca, berisi ${window._st.n} order (diperbarui ${fmt(window._st.upd)}). Nomor ini belum ada di dalamnya.` : 'status.json GAGAL dimuat. Pastikan file status.json ada di folder utama repository (sejajar dengan index.html).'}</p>`
     }
   }
   $('#f').onsubmit = e => { e.preventDefault(); run() }
@@ -136,7 +136,11 @@ const A = { tab: 'overview', sel: null, q: '', msg: '' };
 views.admin = app => sessionStorage.getItem('alv_ok') === '1' ? dash(app) : login(app);
 function login(app) {
   app.innerHTML = `<form id="f" class="narrow card stack"><h1>Login Admin</h1><input class="input" id="pw" type="password" placeholder="Passcode admin" autocomplete="current-password"><p class="err sm" id="e"></p><button class="btn btn-p" style="width:100%">Masuk</button></form>`
-  $('#f').onsubmit = async e => { e.preventDefault(); if (await sha($('#pw').value) === C.adminHash) { sessionStorage.setItem('alv_ok', '1'); dash(app) } else $('#e').textContent = 'Passcode salah.' }
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); const v = $('#pw').value, want = String(C.adminHash).trim().toLowerCase()
+    for (const x of [v, v.trim(), v.trim().toLowerCase(), v.replace(/\s/g, '')]) if (await sha(x) === want) { sessionStorage.setItem('alv_ok', '1'); return dash(app) }
+    $('#e').textContent = `Passcode salah. Panjang ketikan: ${v.length} karakter. Hash ketikan: ${(await sha(v.trim())).slice(0, 8)}, hash di config.js: ${want.slice(0, 8)}`
+  }
 }
 function dash(app) {
   const L = adm(), tabs = [['overview', 'Overview'], ['orders', 'Order & Tracking'], ['publish', 'Publikasi & Backup']]
@@ -151,7 +155,7 @@ function dash(app) {
       <div><label class="l">Metode bayar</label><select class="input" id="d-m"><option value="">-</option><option value="qris" ${o.method === 'qris' ? 'selected' : ''}>QRIS</option><option value="transfer" ${o.method === 'transfer' ? 'selected' : ''}>Transfer Bank</option></select></div><div><label class="l">Estimasi selesai</label><input type="date" class="input" id="d-e" value="${esc(o.eta)}"></div>
       <div><label class="l">Biaya tambahan (transportasi dll.)</label><input type="number" min="0" class="input" id="d-x" value="${o.extra}"></div></div><div><label class="l">Catatan teknisi (tampil ke pelanggan)</label><textarea class="input" id="d-n" rows="2">${esc(o.note)}</textarea></div>
       <div class="row"><button class="btn btn-p" id="sv">Simpan</button><a class="btn btn-o" href="#/invoice/${esc(o.no)}">Invoice</a><button class="btn btn-o" id="del">Hapus</button></div><p class="mut">Setelah menyimpan, buka tab Publikasi agar pelanggan melihat perubahan.</p></div>` : '<p class="mut sm">Pilih order untuk melihat detail.</p>'}</div></div>` },
-    publish: () => `<div class="card stack sm"><h3>Publikasikan status ke pelanggan</h3><p>Pelanggan melihat status dari file <b>data/status.json</b> di GitHub. Klik tombol, lalu upload file hasil unduhan ke folder <b>data</b> di repository (replace file lama). Status tampil sekitar 1 menit setelah commit. File ini tidak memuat nama atau nomor WhatsApp pelanggan.</p><button class="btn btn-p" id="pub">Unduh status.json</button><hr style="border:0;border-top:1px solid var(--line)"><h3>Backup data admin</h3><p>Data order admin tersimpan di browser ini saja. Unduh backup secara berkala.</p><div class="row"><button class="btn btn-o" id="bk">Unduh backup</button><input type="file" id="rs" accept=".json" class="input" style="max-width:260px"></div><p>${esc(A.msg)}</p></div>`
+    publish: () => `<div class="card stack sm"><h3>Publikasikan status ke pelanggan</h3><p>Pelanggan melihat status dari file <b>data/status.json</b> di GitHub. Klik tombol, lalu upload file hasil unduhan ke folder utama repository, sejajar dengan index.html (replace file lama). Status tampil sekitar 1 menit setelah commit. File ini tidak memuat nama atau nomor WhatsApp pelanggan.</p><button class="btn btn-p" id="pub">Unduh status.json</button><hr style="border:0;border-top:1px solid var(--line)"><h3>Backup data admin</h3><p>Data order admin tersimpan di browser ini saja. Unduh backup secara berkala.</p><div class="row"><button class="btn btn-o" id="bk">Unduh backup</button><input type="file" id="rs" accept=".json" class="input" style="max-width:260px"></div><p>${esc(A.msg)}</p></div>`
   }
   app.innerHTML = `<div class="wrap pad"><div class="row" style="margin-bottom:20px">${tabs.map(([k, t]) => `<button class="btn ${A.tab === k ? 'btn-p' : 'btn-o'}" data-tab="${k}">${t}</button>`).join('')}<button class="btn btn-o" id="out" style="margin-left:auto">Keluar</button></div>${pane[A.tab]()}</div>`
   const re = () => dash(app); $('#out').onclick = () => { sessionStorage.removeItem('alv_ok'); login(app) }
@@ -181,7 +185,7 @@ function dash(app) {
 }
 
 /* ---------- Pembuat hash passcode ---------- */
-views.hash = app => { app.innerHTML = `<div class="narrow card stack"><h2>Buat hash passcode</h2><input class="input" id="t" placeholder="Passcode baru"><textarea class="input" id="o" rows="3" readonly></textarea><p class="sm mut">Salin hasilnya ke adminHash di config.js.</p></div>`; $('#t').oninput = async e => $('#o').value = e.target.value ? await sha(e.target.value) : '' }
+views.hash = app => { app.innerHTML = `<div class="narrow card stack"><h2>Buat hash passcode</h2><input class="input" id="t" placeholder="Passcode baru"><textarea class="input" id="o" rows="3" readonly></textarea><p class="sm mut">Salin hasilnya ke adminHash di config.js.</p></div>`; $('#t').oninput = async e => $('#o').value = e.target.value.trim() ? await sha(e.target.value.trim()) : '' }
 
 /* ---------- ROUTER & TEMA ---------- */
 function scrollNow() { const id = window._scroll; window._scroll = null; if (!id) return; (id === 'top' ? document.body : document.getElementById(id))?.scrollIntoView({ behavior: 'smooth' }) }

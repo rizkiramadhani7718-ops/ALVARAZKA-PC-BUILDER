@@ -12,7 +12,7 @@ window.CONFIG = {
 
   // Passcode admin (disimpan sebagai hash SHA-256). Default passcode: alvarazka2026
   // Ganti: buka website Anda di alamat #/hash, ketik passcode baru, salin hash-nya ke sini.
-  adminHash: "b68129b09798d9ce1608485efd023a4ef101e064b44fd86ca267ab9f2f4bd751",
+  adminHash: "c784bd52ad036ff0189aade849f0682626c5ac96be6a77fb300d0e38ee03014c",
 
   // Layanan & harga (sesuai poster). active:false = disembunyikan.
   services: [

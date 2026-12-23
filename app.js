@@ -9,7 +9,7 @@ const SL = Object.fromEntries(STATUS), PAY = { belum_dibayar: 'Belum Dibayar', m
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
 const configured = window.supabase && C.supabaseUrl && C.supabaseKey && !/ISI_/.test(C.supabaseUrl + C.supabaseKey)
 const sb = configured ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null
-let S = { wa: '088999880908', store_name: 'ALVARAZKA PC BUILDER' }
+let S = { wa: '081915235774', store_name: 'ALVARAZKA PC BUILDER' }
 const waUrl = (m, to = S.wa) => `https://wa.me/${String(to).replace(/^\+/, '').replace(/^0/, '62')}?text=${encodeURIComponent(m)}`
 const myOrders = () => LS.get('alv_my', []), saveMine = (no, code) => LS.set('alv_my', [{ no, code, at: Date.now() }, ...myOrders().filter(x => x.no !== no)].slice(0, 30))
 const notFound = m => `<div class="narrow card">${m}<p style="margin-top:12px"><a class="btn btn-o" href="#/cek">Cek Pesanan</a></p></div>`

@@ -5,7 +5,7 @@
 window.CONFIG = {
   store: "ALVARAZKA PC BUILDER",
   tagline: "YOUR ULTIMATE PC SOLUTION",
-  wa: "088999880908",                    // nomor WhatsApp admin
+  wa: "081915235774",                    // nomor WhatsApp admin
   logo: "Logo Alvarazka PC Builder.png",                              // contoh: "assets/images/logo.png" (kosongkan = ikon bawaan)
   qris: "qrisiki.jpeg",        // taruh gambar QRIS di folder assets/images
   bank: { name: "Bank Jago ", account: "103511259263", holder: "Muhammad Rizki Rama" },

@@ -1,12 +1,21 @@
 /* =====================================================================
-   CONFIG.JS: isi 2 data dari Supabase (lihat PANDUAN-SETUP.md langkah 3)
-   Gunakan anon / publishable key. JANGAN PERNAH memakai service_role key.
-   Bank, QRIS, logo, WhatsApp, dan harga diatur dari dashboard admin.
+   CONFIG.JS : SEMUA DATA YANG BOLEH ANDA EDIT (harga, rekening, QRIS, WA)
+   Setelah mengubah file ini, upload ulang ke GitHub.
    ===================================================================== */
 window.CONFIG = {
-  supabaseUrl: "https://xxxxx.supabase.co",      // contoh: https://abcdxyz.supabase.co
-  supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF2c2Vwanp6aHh2enFxaWN3Y3BsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzU5MzUsImV4cCI6MjExMzYxMTkzNX0.EDl_GOXDXqTVzBq2J4NK7bvmfvepq2IFcS9XZC6GePQ",          // key panjang yang diawali eyJ...
- services: [
+  store: "ALVARAZKA PC BUILDER",
+  tagline: "YOUR ULTIMATE PC SOLUTION",
+  wa: "088999880908",                    // nomor WhatsApp admin
+  logo: "Logo Alvarazka PC Builder.png",                              // contoh: "assets/images/logo.png" (kosongkan = ikon bawaan)
+  qris: "qrisiki.jpeg",        // taruh gambar QRIS di folder assets/images
+  bank: { name: "Bank Jago ", account: "103511259263", holder: "Muhammad Rizki Rama" },
+
+  // Passcode admin (disimpan sebagai hash SHA-256). Default passcode: alvarazka2026
+  // Ganti: buka website Anda di alamat #/hash, ketik passcode baru, salin hash-nya ke sini.
+  adminHash: "alvarazka1818",
+
+  // Layanan & harga (sesuai poster). active:false = disembunyikan.
+  services: [
     { id: "maint-standar", cat: "Maintenance", name: "Maintenance Paket Standar", price: 150000, features: ["Cleaning Hardware Tanpa Bongkar", "Cleaning Debu Dari Casing", "Ganti Pasta Processor"] },
     { id: "maint-plus", cat: "Maintenance", name: "Maintenance Paket Plus", price: 250000, features: ["Cleaning Hardware (Bongkar Sebagian Komponen)", "Cleaning Debu Dari Casing", "Ganti Pasta Processor"] },
     { id: "maint-prime", cat: "Maintenance", name: "Maintenance Paket Prime", price: 350000, features: ["Cleaning Hardware", "Bongkar Seluruh Hardware", "Cleaning Casing Luar Dalam", "Setup Kabel", "Ganti Pasta Processor"] },
